@@ -1,0 +1,10 @@
+Tower of Spades - sound credits
+
+Music (music-menu, music-duel, music-boss) and the jingles/effects named sfx-*:
+  Original compositions made for Tower of Spades in December 2026.
+  Rendered with the FluidR3_GM instrument bank (MIT license, by Frank Wen).
+  Owned by the Tower of Spades publisher. Free to use and monetize.
+
+Card and chip sounds (chips-*, pot-*, deal, flip-*, fold):
+  "Casino Audio" by Kenney (www.kenney.nl) - Creative Commons Zero (CC0), public domain.
+  Credit is not required. See audio/KENNEY-LICENSE.txt
