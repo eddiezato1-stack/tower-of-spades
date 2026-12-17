@@ -44,7 +44,7 @@ function localize(root) {
     if (
       !node.data.trim() ||
       node.parentElement.closest(
-        "script,style,.dual,.language,output,#publicidade,noscript",
+        "script,style,textarea,.dual,.language,output,#publicidade,noscript",
       )
     )
       continue;

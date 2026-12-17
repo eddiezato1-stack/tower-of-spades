@@ -118,7 +118,7 @@ function profile() {
     `<div class="row">${portrait(heroes[S.hero][1])}<h3>${heroes[S.hero][0]}</h3></div>
  <p>${S.wins} vitórias • ${S.loss} derrotas • ${S.hands} mãos<br>${S.blocks} defesas • ${unlocked().length} / 36 poderes</p>
  ${["Primeiro duelo", "Primeira vitória", "Sentinela • 10 defesas", "Uma torre conquistada", "Veterano • 100 mãos", "Mestre das torres"].map((x, i) => "<p>" + ([S.hands, S.wins, S.blocks >= 10, S.level >= 10, S.hands >= 100, S.level === 61][i] ? "◆ " : "◇ ") + x + "</p>").join("")}
- ${modeButton()} ${btn("Quatro cores " + (S.four ? "✓" : ""), "S.four=!S.four;home();profile()")}${btn("Reduzir movimento " + (S.motion ? "✓" : ""), "S.motion=!S.motion;home();profile()")}`,
+ ${btn(bi("Save & transfer progress", "Salvar e transferir progresso"), "saveBox()", "gold")} ${modeButton()} ${btn("Quatro cores " + (S.four ? "✓" : ""), "S.four=!S.four;home();profile()")}${btn("Reduzir movimento " + (S.motion ? "✓" : ""), "S.motion=!S.motion;home();profile()")}`,
   );
 }
 function freePlay() {

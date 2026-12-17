@@ -799,3 +799,94 @@ function experiment(k, run = false) {
           )),
   );
 }
+// 1.4.1 — Exportar e importar o progresso (sem servidor).
+function saveCode() {
+  const data = JSON.stringify(Object.assign({}, S, { game: S.game ?? null }));
+  return "TOS1." + btoa(unescape(encodeURIComponent(data)));
+}
+function saveBox(msg = "") {
+  const code = saveCode();
+  modal(
+    bi("Save & transfer progress", "Salvar e transferir progresso"),
+    mentor(
+      bi(
+        "Your progress lives only in this browser. Copy this code to keep a backup, or paste it on another device or browser to continue there.",
+        "Seu progresso fica só neste navegador. Copie este código para guardar uma cópia, ou cole em outro aparelho ou navegador para continuar lá.",
+      ),
+    ) +
+      (msg ? '<p class="audio ' + msg[0] + '" role="status">' + msg[1] + "</p>" : "") +
+      "<h3>" + bi("1. Your save code", "1. Seu código de progresso") + "</h3>" +
+      '<textarea id="saveOut" readonly rows="4" style="width:100%;font:12px monospace;background:#0b1416;color:#f7eddb;border:1px solid #92704599;border-radius:8px;padding:8px">' +
+      code +
+      "</textarea>" +
+      btn(bi("Copy code", "Copiar código"), "copySave()", "gold") +
+      btn(bi("Download as file", "Baixar como arquivo"), "downloadSave()") +
+      "<h3>" + bi("2. Load a save code", "2. Carregar um código") + "</h3>" +
+      '<textarea id="saveIn" rows="4" placeholder="TOS1..." style="width:100%;font:12px monospace;background:#0b1416;color:#f7eddb;border:1px solid #92704599;border-radius:8px;padding:8px"></textarea>' +
+      btn(bi("Load progress", "Carregar progresso"), "loadSave(false)") +
+      "<p><small>" +
+      bi(
+        "Loading a code replaces the progress in this browser.",
+        "Carregar um código substitui o progresso deste navegador.",
+      ) +
+      "</small></p>",
+  );
+}
+function copySave() {
+  const t = document.getElementById("saveOut");
+  t.select();
+  const ok = () =>
+    saveBox(["ok", bi("Code copied. Keep it somewhere safe.", "Código copiado. Guarde em um lugar seguro.")]);
+  try {
+    navigator.clipboard.writeText(t.value).then(ok, () => {
+      document.execCommand("copy");
+      ok();
+    });
+  } catch {
+    document.execCommand("copy");
+    ok();
+  }
+}
+function downloadSave() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([saveCode()], { type: "text/plain" }));
+  a.download = "tower-of-spades-save.txt";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+function readSave(raw) {
+  const text = (raw || "").trim();
+  if (!text.startsWith("TOS1.")) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(text.slice(5)))));
+    if (typeof d !== "object" || typeof d.level !== "number" || !Array.isArray(d.set)) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+function loadSave(confirmed) {
+  const box2 = document.getElementById("saveIn");
+  const raw = confirmed ? window.__pendingSave : box2 && box2.value;
+  const d = readSave(raw);
+  if (!d)
+    return saveBox(["bad", bi("This code is not valid. Copy the whole code, starting with TOS1.", "Este código não é válido. Copie o código inteiro, começando por TOS1.")]);
+  if (!confirmed) {
+    window.__pendingSave = raw;
+    return modal(
+      bi("Replace progress?", "Substituir o progresso?"),
+      mentor(
+        bi("The code has ", "O código tem ") + d.level + bi(" floors cleared and ", " andares vencidos e ") + (d.wins || 0) + bi(" wins. Your current progress in this browser will be replaced.", " vitórias. O progresso atual deste navegador será substituído."),
+      ) +
+        btn(bi("Yes, load it", "Sim, carregar"), "loadSave(true)", "gold") +
+        btn(bi("Cancel", "Cancelar"), "saveBox()"),
+    );
+  }
+  try {
+    localStorage.setItem("espadas.1", JSON.stringify(d));
+    location.reload();
+  } catch {
+    saveBox(["bad", bi("This browser is blocking saved data, so the code could not be loaded here.", "Este navegador está bloqueando dados salvos, então o código não pôde ser carregado aqui.")]);
+  }
+}
