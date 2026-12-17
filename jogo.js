@@ -3,6 +3,8 @@ const $ = (s) => document.querySelector(s),
   box = $("#box");
 let S = {
     level: 0,
+    beginner: false,
+    intro: false,
     hero: 0,
     set: initial.slice(),
     wins: 0,
@@ -26,7 +28,7 @@ try {
 }
 g = S.game;
 function save() {
-  S.game = g;
+  if (!g?.practice) S.game = g;
   try {
     localStorage.setItem("espadas.1", JSON.stringify(S));
   } catch {
@@ -44,7 +46,11 @@ const floor = (id) =>
 const current = () => Math.min(60, S.level);
 const unlocked = () => unlockOrder.slice(0, 8 + Math.ceil(S.level / 2));
 const soundBtn = () =>
-  btn("♫ Som" + (soundTrouble() ? " ⚠" : ""), "unlockAudio();helpPage(4)", "flat");
+  btn(
+    "♫ Som" + (soundTrouble() ? " ⚠" : ""),
+    "unlockAudio();helpPage(4)",
+    "flat",
+  );
 const helpBtn = () => btn("? Ajuda", "helpPage()", "flat gold");
 function header(title = "") {
   return `<header>${btn("♠ <span>Torre de Espadas</span>", "home()", "brand")}<small>${title}</small><nav>${localeButton()}${soundBtn()}${helpBtn()}${btn(title ? "Voltar" : "Perfil", title ? "home()" : "profile()", "flat")}</nav></header>`;
@@ -66,6 +72,10 @@ function modal(title, html) {
   box.scrollTop = 0;
 }
 function closeBox() {
+  if (box.querySelector(".welcomeArt")) {
+    S.intro = true;
+    save();
+  }
   box.close();
   if (screen === "play" && !g.pending) render();
 }
@@ -84,6 +94,7 @@ function page(id, html) {
   scrollTo(0, 0);
 }
 function home() {
+  if (g?.practice) g = S.game;
   if (g?.finished) g = null;
   save();
   page(
@@ -94,6 +105,7 @@ function home() {
  <div class="rule">◆</div>
  <p>Domine o blefe. Conquiste as seis torres.<br>Seu próximo rival é <b>${names[g?.id ?? current()]}</b>.</p>
  <div class="menu">${btn((g ? "Retomar duelo" : S.level ? "Continuar campanha" : "Iniciar campanha") + " <span>→</span>", g ? "play()" : "preview(current())", "gold")}
+ ${btn(bi("Learn to play · Academy", "Aprenda a jogar · Academia"), "academy()", "schoolHome")}
  ${btn("♜ &nbsp; Torres", "tower()")}${btn("♧ &nbsp; Baralho", "collection()")}${btn("Personagens", "characters()")}${btn("Duelo livre", "freePlay()")}</div></main>
  <footer><span>Jogo gratuito • Fichas fictícias, sem prêmios ou saques.</span>
  ${volatile ? "Salvamento indisponível." : S.level + " / 61 rivais vencidos"}
@@ -106,7 +118,7 @@ function profile() {
     `<div class="row">${portrait(heroes[S.hero][1])}<h3>${heroes[S.hero][0]}</h3></div>
  <p>${S.wins} vitórias • ${S.loss} derrotas • ${S.hands} mãos<br>${S.blocks} defesas • ${unlocked().length} / 36 poderes</p>
  ${["Primeiro duelo", "Primeira vitória", "Sentinela • 10 defesas", "Uma torre conquistada", "Veterano • 100 mãos", "Mestre das torres"].map((x, i) => "<p>" + ([S.hands, S.wins, S.blocks >= 10, S.level >= 10, S.hands >= 100, S.level === 61][i] ? "◆ " : "◇ ") + x + "</p>").join("")}
- ${btn("Quatro cores " + (S.four ? "✓" : ""), "S.four=!S.four;home();profile()")}${btn("Reduzir movimento " + (S.motion ? "✓" : ""), "S.motion=!S.motion;home();profile()")}`,
+ ${modeButton()} ${btn("Quatro cores " + (S.four ? "✓" : ""), "S.four=!S.four;home();profile()")}${btn("Reduzir movimento " + (S.motion ? "✓" : ""), "S.motion=!S.motion;home();profile()")}`,
   );
 }
 function freePlay() {
@@ -137,12 +149,14 @@ function preview(id, mode = 0) {
     names[id],
     `<div class="row">${portrait(pics[id])}<div>${floor(id)}<p>${styles[id % 4]} • ${id % 10 === 9 || id === 60 ? "Chefe" : "Rival"}</p></div></div>
  <p>“${["Deixe as cartas falarem.", "Quanto vale a sua paciência?", "Acredita em tudo que vê?", "Não vou deixar uma ficha para trás."][id % 4]}”</p>
- <h3>Poderes do rival</h3><p>${loadout(id)
-   .map((i) => powers[i][0])
-   .join(" • ")}</p>
+ ${!mode && S.beginner && id < 10 ? mentor(bi(...floorTopics[id])) : ""}<h3>Poderes do rival</h3><p>${
+   guidedSets(id, mode)[1]
+     .map((i) => powers[i][0])
+     .join(" • ") || bi("No powers", "Sem poderes")
+ }</p>
  <p>Você joga como <b>${heroes[S.hero][0]}</b>. ${heroes[S.hero][2]}</p>
  ${g && !g.finished ? '<p class="alert">Iniciar outro duelo substitui a partida em andamento.</p>' + btn("Retomar " + names[g.id], "play()") : ""}
- ${btn("Preparar baralho", "collection()")}${btn("Iniciar duelo", "start(" + id + "," + mode + ")", "gold", S.set.length !== 8)}${S.set.length !== 8 ? "<p>Equipe 8 poderes antes de jogar.</p>" : ""}`,
+ ${!mode && S.beginner && id < 6 ? bi("Training deck selected automatically.", "Baralho de treino selecionado automaticamente.") + "<br>" : btn("Preparar baralho", "collection()")}${btn("Iniciar duelo", "start(" + id + "," + mode + ")", "gold", S.set.length !== 8 && (mode || !S.beginner || id >= 6))}${S.set.length !== 8 && (mode || !S.beginner || id >= 6) ? "<p>Equipe 8 poderes antes de jogar.</p>" : ""}`,
   );
 }
 function characters() {
@@ -217,13 +231,19 @@ function collection() {
   );
   scrollTo(0, y);
 }
-function start(id, free) {
-  if (S.set.length !== 8 || id > current()) return;
+function start(id, free, practice = false) {
+  if (
+    (!practice && S.set.length !== 8 && (free || !S.beginner || id >= 6)) ||
+    id > current()
+  )
+    return;
   g = {
     id,
     free,
     hero: S.hero,
-    set: [S.set.slice(), loadout(id)],
+    practice,
+    guided: !free && S.beginner && id < 10,
+    set: practice ? [initial.slice(), loadout(0)] : guidedSets(id, free),
     stack: [1000, 1000],
     energy: [S.hero === 1 ? 6 : S.hero === 6 ? 7 : 4, 4],
     poison: [0, 0],
@@ -257,16 +277,16 @@ function status(i) {
 function outcome() {
   if (!g.over || g.counted === g.hand) return;
   g.counted = g.hand;
-  S.hands++;
+  if (!g.practice) S.hands++;
   if (!Math.min(...g.stack)) {
     g.finished = true;
     if (g.stack[0]) {
-      S.wins++;
+      if (!g.practice) S.wins++;
       if (!g.free && S.level === g.id) {
         S.level++;
         g.advance = true;
       }
-    } else S.loss++;
+    } else if (!g.practice) S.loss++;
   }
   cue(
     g.finished
@@ -290,10 +310,10 @@ function render() {
   const stage = ["Pré-flop", "", "", "Flop", "Turn", "River"][g.board.length];
   let controls = g.over
     ? g.finished
-      ? btn("Revanche", "start(g.id,g.free)") +
+      ? btn("Revanche", "start(g.id,g.free,g.practice)") +
         btn(
           g.advance && S.level < 61 ? "Próximo rival →" : "Voltar ao início",
-          g.advance && S.level < 61 ? "preview(current())" : "g=null;home()",
+          g.advance && S.level < 61 ? "preview(current())" : "home()",
           "gold",
         )
       : btn("Próxima mão →", "deal(g);cue('deal');render()", "gold")
@@ -301,20 +321,30 @@ function render() {
       ? btn("Escolher defesa", "defenseBox()", "gold")
       : g.turn
         ? '<span class="wait">Rival pensando…</span>'
-        : btn("Desistir", "foldAsk()", "fold") +
-          btn(call ? "Pagar " + call : "Passar", "callBet()", "gold") +
-          btn(call ? "Aumentar" : "Apostar", "raiseBox()", "", max <= call);
+        : btn("Desistir" + explain(0), "foldAsk()", "fold") +
+          btn(
+            call ? "Pagar " + call + explain(2) : "Passar" + explain(1),
+            "callBet()",
+            "gold",
+          ) +
+          btn(
+            call ? "Aumentar" + explain(3) : "Apostar" + explain(4),
+            "raiseBox()",
+            "",
+            max <= call,
+          );
   app.innerHTML =
-    header(floor(g.id)) +
+    header(g.practice ? bi("Practice", "Treino") : floor(g.id)) +
     `<main class="arena"><div class="line"><small>${g.id === 59 ? `Fase ${phase(g)} • ` : ""}Mão ${g.hand} • Blinds ${g.bb / 2}/${g.bb}</small>${btn("Histórico", "historyBox()", "flat")}</div>
- <section class="felt"><div class="seat">${status(1)}<div class="cards mini">${g.hole[1].map((c) => card(g.show || g.seen[0] === c ? c : -1)).join("")}</div></div>
+ ${g.practice ? '<div class="roundTip">' + bi("Practice • No progress saved", "Treino • Sem salvar progresso") + "</div>" : g.guided && g.hand === 1 ? '<div class="roundTip">' + bi(...floorTopics[g.id]) + "</div>" : ""}<section class="felt"><div class="seat">${status(1)}<div class="cards mini">${g.hole[1].map((c) => painted(g.show || g.seen[0] === c ? c : -1, 1)).join("")}</div></div>
  <div class="pot">${stage} &nbsp; ◆ &nbsp; ${g.over ? "Fim da mão" : "Pote " + g.pot}</div>
- <div class="cards">${Array.from({ length: 5 }, (_, i) => card(g.board[i])).join("")}</div>
- <div class="pot">${category(g.hole[0].concat(g.board))} ${g.hint ? " • " + g.hint : ""}</div>
- <div class="seat">${status(0)}<div class="cards">${g.hole[0].map((c) => card(c, g.seen[1] === c)).join("")}</div></div></section>
+ <div class="cards">${Array.from({ length: 5 }, (_, i) => painted(g.board[i])).join("")}</div>
+ <div class="pot">${assist() ? rankPanel() : category(g.hole[0].concat(g.board))} ${g.hint ? " • " + g.hint : ""}</div>
+ <div class="seat">${status(0)}<div class="cards">${g.hole[0].map((c) => painted(c, 0, g.seen[1] === c)).join("")}</div></div></section>
  <div class="notice" role="status">${g.finished ? (g.stack[0] ? (S.level === 61 && g.advance ? "Mestre supremo!" : "Duelo vencido!") : "Derrota") + " • " : ""}${g.over ? g.result : g.log[0] || "Blinds na mesa"}${g.advance && S.level % 2 && S.level <= 55 ? " • Novo poder: " + powers[unlockOrder[7 + Math.ceil(S.level / 2)]][0] : ""}</div>
  <div class="controls">${controls}</div>
- <div class="line"><small>${active ? "Sua vez • Poderes opcionais" : "Poderes"} </small><small>◆ Energia</small></div>
+ ${coachPanel(active)}
+ <div class="line">${g.practice ? btn(bi("End practice", "Sair do treino"), "home()", "flat") : modeButton()}<small>${!g.set[0].length ? bi("Classic hand", "Mão clássica") : active ? "Sua vez • Poderes opcionais" : "Poderes"} </small><small>◆ Energia</small></div>
  <div class="skills">${g.set[0].map((k) => btn("<small>" + ["✦", "◈", "✧"][kind(k)] + " " + typeNames[kind(k)] + " · " + cost(g, 0, k) + " ◆</small><br>" + powers[k][0], "inspect(" + k + ")", "type" + kind(k) + (active && available(g, 0, k) && kind(k) !== 1 ? "" : " muted"))).join("")}</div></main>`;
   localize(app);
   if (g.pending && !box.open) defenseBox();
@@ -325,10 +355,22 @@ function phase(g) {
   return g.id !== 59 ? 1 : g.stack[1] > 700 ? 1 : g.stack[1] > 300 ? 2 : 3;
 }
 function aiMove() {
-  if (screen !== "play" || box.open || g.over || !g.turn || g.pending) return;
+  if (
+    screen !== "play" ||
+    help.open ||
+    box.open ||
+    g.over ||
+    !g.turn ||
+    g.pending
+  )
+    return;
   const opts = g.set[1].filter((k) => available(g, 1, k));
   let a = opts.filter((k) => k < 8);
-  if (a.length && Math.random() < 0.43 + g.id * 0.008 + (phase(g) - 1) * 0.06) {
+  if (
+    a.length &&
+    Math.random() <
+      (assist() ? 0.25 : 0.43) + g.id * 0.008 + (phase(g) - 1) * 0.06
+  ) {
     cast(g, 1, g.id === 59 ? a[(phase(g) - 1) % a.length] : a[0]);
     cue("attack");
     render();
@@ -342,6 +384,11 @@ function aiMove() {
     return;
   }
   let n = robot(g);
+  if (assist()) {
+    const { call, min } = limits(g);
+    if (n > call) n = Math.random() < 0.55 ? call : min;
+    else if (n === call && call > 0 && Math.random() < 0.13) n = -1;
+  }
   cue(n > 0 ? "chips" : n < 0 ? "fold" : "check");
   action(g, n);
   render();
@@ -438,7 +485,16 @@ function defenseBox() {
       names[g.id] +
       " tenta usar este poder contra você.</p><p>" +
       powers[k][2] +
-      "</p><h3>Sua defesa • " +
+      "</p>" +
+      (assist()
+        ? mentor(
+            bi(
+              "Block with a highlighted defense or take the hit to save energy. A grey button means insufficient energy or the wrong defense.",
+              "Use uma defesa disponível ou aceite o ataque para poupar energia. Botão apagado indica energia insuficiente ou defesa incompatível.",
+            ),
+          )
+        : "") +
+      "<h3>Sua defesa • " +
       g.energy[0] +
       " ◆</h3>" +
       g.set[0]
@@ -461,7 +517,7 @@ function defenseBox() {
   );
 }
 function respond(d) {
-  if (d != null) S.blocks++;
+  if (!g.practice && d != null) S.blocks++;
   box.close();
   defend(g, d);
   cue(d == null ? "attack" : "shield");
@@ -479,3 +535,5 @@ if (g?.finished) g = null;
 home();
 
 if (["#help", "#ajuda"].includes(location.hash)) helpPage();
+else if (location.hash === "#academy") academy();
+else if (!S.intro && !g && !S.hands && !S.level) welcome();

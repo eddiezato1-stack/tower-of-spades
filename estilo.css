@@ -773,9 +773,27 @@ html[lang="en"] .hero {
     justify-content: center;
   }
 }
-.audio{padding:.55em .8em;border-radius:8px;border:1px solid currentColor;font-weight:600}
-.audio.ok{color:#7fe0a8}.audio.warn{color:#f3c969}.audio.bad{color:#ff8f86}
-#help meter{display:block;width:100%;height:10px;margin-top:.3em}
+.audio {
+  padding: 0.55em 0.8em;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  font-weight: 600;
+}
+.audio.ok {
+  color: #7fe0a8;
+}
+.audio.warn {
+  color: #f3c969;
+}
+.audio.bad {
+  color: #ff8f86;
+}
+#help meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 0.3em;
+}
 /* 1.3: botão de ajuda dourado e legível no cabeçalho */
 header .flat.gold,
 header button.flat.gold {
@@ -786,4 +804,311 @@ header button.flat.gold {
   padding: 6px 14px;
   min-height: 0;
 }
-header .flat.gold:hover { filter: brightness(1.12); }
+header .flat.gold:hover {
+  filter: brightness(1.12);
+}
+/* Academy and mentor */
+html[lang="en"] .dual > [lang="pt-BR"],
+html[lang="pt-BR"] .dual > [lang="en"] {
+  display: none !important;
+}
+.welcomeArt {
+  background:
+    linear-gradient(90deg, #08171744, transparent, #08171744),
+    url(eleanor.webp) 50% 38% / cover;
+  height: clamp(130px, 24svh, 235px);
+  border: 1px solid #b88b50;
+  border-radius: 10px;
+}
+.mentor {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(120deg, #122f2e, #0d181d);
+  border: 1px solid #b994546b;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  text-align: left;
+  line-height: 1.36;
+}
+.mentor strong {
+  font: small-caps bold 17px Georgia;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 5px;
+}
+.mentor h3 {
+  margin: 0 0 5px;
+  color: white;
+  font-size: 21px;
+}
+.mentor i {
+  display: block;
+  flex: 0 0 60px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(eleanor.webp) center/cover;
+  box-shadow: 0 0 0 2px #c7a466;
+}
+.welcomeArt + .mentor i {
+  display: none;
+}
+.lessonLink {
+  width: 100%;
+  margin: 4px 0;
+}
+.schoolHome {
+  grid-column: 1/-1;
+  background: linear-gradient(90deg, #133d32, #072421);
+  border-color: #6c9f87;
+}
+.camp {
+  width: min(740px, 95%);
+  margin: 14px auto 36px;
+  text-align: center;
+}
+.camp progress,
+.camp meter {
+  accent-color: #e4b765;
+  width: 55%;
+}
+.camp .welcomeArt {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-position: center;
+  margin: 18px auto;
+}
+.schoolGrid,
+.labGrid,
+.showdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px auto;
+}
+.schoolGrid button {
+  min-height: 70px;
+}
+.lessonTable {
+  padding: 16px 10px;
+  border: 4px double #c4a464;
+  background: radial-gradient(ellipse, #206150, #0a322a 68%, #081b18);
+  border-radius: 36px;
+  box-shadow: inset 0 0 36px #0006;
+}
+.lessonTable .cards {
+  margin: 9px 0;
+}
+.lessonTable .spot {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 15px;
+  gap: 5px;
+  outline: 2px solid #ffe7a9;
+  box-shadow: 0 0 24px #ffca5670;
+}
+.lessonTable:has(.spot) > :not(:has(.spot), .spot) {
+  opacity: 0.48;
+}
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto;
+}
+.choices button {
+  flex: 1;
+  padding: 10px 5px;
+}
+.choices button:disabled {
+  opacity: 0.34;
+}
+.controls button small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.controls .gold small {
+  color: #341e09;
+}
+.modeBtn {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 7px 10px;
+  margin: 6px 0;
+}
+.roundTip {
+  text-align: center;
+  font-size: 14px;
+  color: #c9eddf;
+  margin: 0 auto 12px;
+}
+.coach {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 10px auto;
+}
+.coach .mentor {
+  flex: 1;
+  margin: 0;
+  padding: 9px 14px;
+}
+.coach .mentor i {
+  flex-basis: 44px;
+}
+.coach .mentor strong {
+  font-size: 15px;
+}
+.coach button {
+  color: var(--ice);
+}
+.chosen {
+  outline: 3px solid #eac063;
+  box-shadow: 0 0 16px #f8d17a80;
+}
+.rankPanel {
+  font-size: 14px;
+}
+.rankPanel meter {
+  width: 75px;
+}
+.resultRow {
+  padding: 10px;
+  border: 1px solid #ba935a66;
+  background: #102422;
+  border-radius: 12px;
+  text-align: center;
+}
+.resultRow b {
+  display: block;
+  margin: 5px 0;
+}
+.resultRow .cards {
+  gap: 4px;
+}
+.resultRow .card {
+  width: min(6vw, 48px);
+  font-size: 18px;
+}
+@media (max-width: 700px) {
+  .showdown:has(.resultRow) {
+    grid-template-columns: 1fr;
+  }
+  .resultRow .card {
+    width: 40px;
+  }
+  .coach {
+    gap: 5px;
+  }
+  .coach button {
+    font-size: 14px;
+    padding: 6px;
+    max-width: 34%;
+  }
+  .coach .mentor {
+    font-size: 14px;
+    gap: 8px;
+    padding: 8px;
+  }
+  .coach .mentor small {
+    font-size: 11px;
+  }
+  .controls button small {
+    font-size: 11px;
+  }
+  .arena > .line {
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: space-around;
+  }
+  .lessonTable .card {
+    width: min(15vw, 56px);
+    font-size: 21px;
+  }
+  .lessonTable .mini .card {
+    width: 39px;
+    font-size: 16px;
+  }
+  .lessonTable {
+    padding: 7px 3px;
+  }
+  .camp {
+    margin-top: 0;
+  }
+  .mentor {
+    margin: 6px 0 10px;
+    font-size: 15px;
+    gap: 10px;
+    padding: 10px;
+  }
+  .mentor i {
+    flex-basis: 46px;
+  }
+  .mentor h3 {
+    font-size: 18px;
+  }
+  .lesson .choices {
+    position: sticky;
+    bottom: 0;
+    background: #071110;
+    padding: 6px 0;
+    margin: 5px 0;
+  }
+  .camp progress {
+    width: 43%;
+  }
+  .schoolGrid button,
+  .labGrid button {
+    padding: 9px 6px;
+    font-size: 14px;
+  }
+}
+.modalTools .flat.gold {
+  background: linear-gradient(115deg, #c7934d, #ffdf94, #d9a450);
+}
+.lessonTable .spot.pairTarget {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+}
+.lessonTable:has(.pairTarget) .cards > .card {
+  opacity: 0.42;
+}
+.lessonTable .pairTarget .card {
+  background: #ffe1a0;
+}
+.hero .menu .schoolHome {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.schoolHome:before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  background: url(eleanor.webp) center/cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--gold);
+}
+@media (max-height: 710px) {
+  .hero {
+    padding-block: 10px;
+  }
+  .hero p {
+    margin: 8px 0;
+  }
+  .hero h1 {
+    font-size: 55px;
+  }
+  .home:before {
+    background-color: #06110e;
+  }
+  .lessonTable .cards {
+    margin: 4px 0;
+  }
+}

@@ -80,7 +80,7 @@ function loadSounds() {
     names.map((n) =>
       buffers[n]
         ? null
-        : fetch(AUDIO_BASE + n + ".mp3")
+        : fetch(window.inlineTracks?.[n] || AUDIO_BASE + n + ".mp3")
             .then((r) => {
               if (!r.ok) throw r.status;
               return r.arrayBuffer();

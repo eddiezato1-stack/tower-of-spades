@@ -43,6 +43,28 @@ const exemplos = [
   ],
 ];
 function contextHelp() {
+  if (screen === "lesson")
+    return mentor(
+      bi(
+        "Tap the highlighted choice to advance. Previous lets you replay a step. Training cards are fixed and never affect your campaign.",
+        "Toque na opção iluminada para avançar. Anterior repete uma etapa. As cartas do treino são fixas e não afetam a campanha.",
+      ),
+    );
+  if (screen === "quiz")
+    return mentor(
+      bi(
+        "Pick A, B or Tie. Both players share the five cards above them. Use the Hands tab to check the rankings.",
+        "Escolha A, B ou Empate. Ambos compartilham as cinco cartas de cima. Consulte a aba Mãos para ver a classificação.",
+      ),
+    );
+  if (screen === "lab")
+    return mentor(
+      bi(
+        "Choose a category, select a card and test its effect in a safe example.",
+        "Escolha uma categoria, selecione uma carta e teste seu efeito em um exemplo seguro.",
+      ),
+    );
+
   if (screen !== "play")
     return "<h3>Seu primeiro duelo</h3><p>Escolha Iniciar campanha e depois Iniciar duelo. Cada rival começa com 1.000 fichas fictícias. Para subir um andar, ganhe todas as fichas dele, mesmo que precise de várias mãos.</p><p>Durante a partida, abra esta aba para entender a sua decisão. Se quiser treinar, escolha Duelo livre. Começar um novo duelo substitui o anterior.</p>";
   if (g.pending) {
